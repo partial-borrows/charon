@@ -509,6 +509,14 @@ impl BodyTransCtx<'_, '_, '_> {
                         | hax::PointerCoercion::ReifyFnPointer,
                         ..,
                     ) => CastKind::FnPtr(src_ty, tgt_ty),
+                    hax::CastKind::PointerCoercion(hax::PointerCoercion::ReifyViewReceiver, ..) => {
+                        // The pointer targets a receiver adapter, not the method itself.
+                        raise_error!(
+                            self,
+                            span,
+                            "Function pointers that reborrow a method receiver with a view are not supported"
+                        )
+                    }
                     hax::CastKind::Transmute => CastKind::Transmute(src_ty, tgt_ty),
                     // TODO
                     hax::CastKind::Subtype => CastKind::Transmute(src_ty, tgt_ty),
